@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# The flatpak can't mount the raw wayland-1 socket (cymian/mouseless#625) and
+# needs it for layer-shell; its wrapper probes wayland-0..3, so link it there.
+
+set -euo pipefail
+
+if [[ $WAYLAND_DISPLAY != wayland-0 ]]; then
+    ln -f "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/wayland-0"
+fi
+
+# Cairo: the webview renderer leaves a gap under the top bar (cymian/mouseless#601).
+exec flatpak run net.sonuscape.mouseless --overlay-renderer cairo "$@"
