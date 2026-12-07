@@ -63,9 +63,10 @@ o.bind("SUPER + ALT + A", "Move window to scratchpad 3", hl.dsp.window.move({ wo
 
 -- Keep workspace switching on CTRL+1..9 only (SUPER+1..0 freed up).
 -- SUPER+SHIFT+code:* (move window to workspace) defaults are left untouched.
+-- o.workspaces.focus targets the focused monitor's slot, matching those defaults.
 for ws = 1, 10 do
   hl.unbind("SUPER + code:" .. (ws + 9))
 end
 for ws = 1, 9 do
-  o.bind("CTRL + code:" .. (ws + 9), "Switch to workspace " .. ws, hl.dsp.focus({ workspace = tostring(ws) }))
+  o.bind("CTRL + code:" .. (ws + 9), "Switch to workspace " .. ws, o.workspaces.focus(ws))
 end

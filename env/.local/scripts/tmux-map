@@ -887,12 +887,13 @@ def open_pr(url: str) -> None:
                 address = new[0]["address"]
                 break
     # This Hyprland takes Lua dispatchers (see tmux-focus, hypr/bindings.lua).
-    target = (
-        f'window = "address:{address}"'
+    # o.workspaces.focus picks the slot on the focused monitor.
+    dispatcher = (
+        f'hl.dsp.focus({{ window = "address:{address}" }})'
         if address
-        else f'workspace = "{GITHUB_WORKSPACE}"'
+        else f"o.workspaces.focus({GITHUB_WORKSPACE})"
     )
-    run("hyprctl", "dispatch", f"hl.dsp.focus({{ {target} }})")
+    run("hyprctl", "dispatch", dispatcher)
 
 
 def popup(include_all: bool) -> None:

@@ -36,8 +36,17 @@ focus)
     ;;
 esac
 
+# Numbered entries are slots on the external monitor when one is connected
+# (hypr/workspaces.lua moves work there), else the laptop. Focus it so new
+# workspaces are created there. Omarchy gives each monitor a block of ten
+# workspace ids and records it in this state file.
+mon=$(hyprctl monitors -j | jq -r '(map(select(.name | test("^eDP") | not)) + .)[0].name')
+hyprctl dispatch "hl.dsp.focus({ monitor = \"$mon\" })" >/dev/null
+block=$(awk -F'\t' -v m="$mon" '$2 == m { print $1 }' "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/monitor-workspaces")
+
 for entry in "${layout[@]}"; do
     ws=${entry%%|*}
+    [[ $ws =~ ^[0-9]+$ ]] && ws=$((${block:-0} * 10 + ws))
     hyprctl clients -j | jq -e --arg ws "$ws" 'any(.[]; .workspace.name == $ws)' >/dev/null ||
         "$(dirname "$0")/hypr-launch-to" "$ws" "${entry#*|}"
 done

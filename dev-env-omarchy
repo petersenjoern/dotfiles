@@ -126,6 +126,7 @@ update_files $DEV_ENV/omarchy $HOME/.config/omarchy
 # hyprland (Omarchy 4 Lua configs; autostart.lua stays Omarchy-managed)
 copy $DEV_ENV/hypr/hyprland.lua $HOME/.config/hypr/hyprland.lua
 copy $DEV_ENV/hypr/windows.lua $HOME/.config/hypr/windows.lua
+copy $DEV_ENV/hypr/workspaces.lua $HOME/.config/hypr/workspaces.lua
 copy $DEV_ENV/key-mapping/input.lua $HOME/.config/hypr/input.lua
 copy $DEV_ENV/hypr/bindings.lua $HOME/.config/hypr/bindings.lua
 copy $DEV_ENV/hypr/monitors.lua $HOME/.config/hypr/monitors.lua

@@ -1,9 +1,22 @@
--- Single-purpose web apps always land on their workspace, wherever they were
--- launched from. No rules for Chrome, Ghostty or Nautilus, or every link,
--- terminal and folder would follow.
-o.window("^chrome-github\\.com__.*$", { workspace = "3 silent" })
--- Claude is a Chrome-installed PWA, so its class is the app's extension id.
-o.window("^chrome-fmpnliohjhemenmnlpbfagaolkdacoja-Default$", { workspace = "8 silent" })
+-- Single-purpose web apps always land on their slot of the focused monitor,
+-- wherever they were launched from. No rules for Chrome, Ghostty or Nautilus,
+-- or every link, terminal and folder would follow. A handler, not a window
+-- rule, because a rule can only name a fixed id and each monitor has its own.
+local app_slots = {
+  ["^chrome%-github%.com__"] = 3,
+  -- Claude is a Chrome-installed PWA, so its class is the app's extension id.
+  ["^chrome%-fmpnliohjhemenmnlpbfagaolkdacoja%-Default$"] = 8,
+}
+
+hl.on("window.open", function(win)
+  for pattern, slot in pairs(app_slots) do
+    if (win.class or ""):match(pattern) then
+      local id = o.workspaces.workspace_id(hl.get_active_monitor(), slot)
+      hl.dispatch(hl.dsp.window.move({ workspace = tostring(id), follow = false, window = "address:" .. win.address }))
+      return
+    end
+  end
+end)
 
 -- 1Password opens its SSH approval prompt beside the vault window rather than
 -- where you are working, which with the vault in its pop-up means hidden.
