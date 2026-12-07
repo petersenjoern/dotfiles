@@ -1,0 +1,6 @@
+[Context]
+filesystems=!xdg-run/wayland-1;
+sockets=!wayland;
+
+[Environment]
+GDK_SCALE=1
