@@ -54,3 +54,6 @@ hl.on("window.open", function(win)
   hl.dispatch(hl.dsp.window.move({ workspace = tostring(target.id), window = selector }))
   hl.dispatch(hl.dsp.focus({ window = selector }))
 end)
+
+-- The layer fade-in delays the Mouseless grid; no-op until Mouseless runs.
+hl.layer_rule({ match = { namespace = "mouseless-overlay" }, no_anim = true, animation = "none" })
