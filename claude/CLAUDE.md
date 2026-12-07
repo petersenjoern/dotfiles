@@ -25,7 +25,6 @@ placeholder.
 
 ## Workflow Rules
 
-- Never create PRs unless explicitly asked.
 - When I open a PR through you, or tell you which PR number the branch belongs
   to, start a 10-minute poll in the same turn (`/loop 10m`, or a
   CronCreate/ScheduleWakeup loop). On each tick, check `gh pr view <n> --json
@@ -67,9 +66,3 @@ types are updated across the entire codebase.
   - Clear object identity and encapsulation boundaries
 - Use `moto` whenever you write unittests that include AWS services. `from moto import mock_aws`
 
-## Next.js Learning Mode
-
-When editing or creating frontend files (*.tsx, *.ts, *.jsx):
-- After implementing, briefly explain which Next.js concepts are involved and
-  whether this runs on server or client.
-- If you considered a more idiomatic approach but chose simplicity, mention it.
