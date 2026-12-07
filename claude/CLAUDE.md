@@ -59,6 +59,8 @@ types are updated across the entire codebase.
 
 - Use modern type syntax: lowercase `dict`, `list`, `tuple` instead of `typing.Dict`, `typing.List`, `typing.Tuple`.
 - Use `X | None` instead of `Optional[X]`.
+- Type dict-shaped data with a `TypedDict` instead of a bare `dict` or `{}`
+  literal, so the keys and value types are declared.
 - Default mutable arguments should use field defaults or None with factory patterns, never bare mutable defaults.
 - Default to functional programming with pure functions. Only use classes when you need:
   - State that persists across method calls
