@@ -1,0 +1,15 @@
+# Colors follow the Omarchy theme: rendered from omarchy/themed/gh-dash.yml.tpl
+# Machine-specific sections and repo paths go in config.local.yml (see the .example)
+include:
+  - ~/.local/state/omarchy/current/theme/gh-dash.yml
+
+repoPaths:
+  petersenjoern/*: ~/repos/personal/*
+
+# Not under universal: those get gh-dash's start directory as RepoPath, not the row's repo
+keybindings:
+  prs: &repo_keys
+    - key: g
+      name: tig
+      command: cd {{.RepoPath}} && tig
+  issues: *repo_keys

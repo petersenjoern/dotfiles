@@ -106,6 +106,15 @@ else
     log "tmux source-file $HOME/.config/tmux/tmux.conf"
 fi
 
+# gh-dash (theme colors: omarchy/themed/gh-dash.yml.tpl)
+mkdir -p $HOME/.config/gh-dash
+if [[ -f $DEV_ENV/gh-dash/config.local.yml ]]; then
+    copy $DEV_ENV/gh-dash/config.yml $HOME/.config/gh-dash/base.yml
+    copy $DEV_ENV/gh-dash/config.local.yml $HOME/.config/gh-dash/config.yml
+else
+    copy $DEV_ENV/gh-dash/config.yml $HOME/.config/gh-dash/config.yml
+fi
+
 # claude code
 copy $DEV_ENV/claude/CLAUDE.md $HOME/.claude/CLAUDE.md
 copy $DEV_ENV/claude/settings.json $HOME/.claude/settings.json
