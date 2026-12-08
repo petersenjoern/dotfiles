@@ -20,6 +20,8 @@ activity) class='^org.omarchy.btop$' cmd='omarchy-launch-tui btop' ;;
 signal) class='^signal$' cmd='uwsm-app -- signal-desktop' ;;
 todo) class='^org.omarchy.doit$' cmd='omarchy-launch-tui doit' ;;
 dash) class='^org.omarchy.gh$' cmd='omarchy-launch-tui gh dash' ;;
+# Root URL only, so the X Post web app (chrome-x.com__compose_post-...) stays a normal window
+x) class='^chrome-x.com__-' cmd='omarchy-launch-webapp https://x.com/' ;;
 *)
     echo "usage: popup <name> [--preload]" >&2
     exit 1
