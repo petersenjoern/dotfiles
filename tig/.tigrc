@@ -4,6 +4,8 @@ set tab-size = 2
 set wrap-lines = yes
 set history-size = 0
 set mouse = no
+# Merge commits: diff against the first parent (what the merge brought in), not the empty combined diff
+set diff-options = --first-parent
 
 set main-view-date = custom
 set main-view-date-format = "%Y-%m-%d %H:%M"
