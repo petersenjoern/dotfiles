@@ -32,6 +32,7 @@ rebind("SUPER + SHIFT + E", "Email", "$HOME/.local/scripts/popup email")
 rebind("SUPER + SHIFT + T", "Activity", "$HOME/.local/scripts/popup activity")
 rebind("SUPER + SHIFT + G", "Signal", "$HOME/.local/scripts/popup signal")
 rebind("SUPER + SHIFT + N", "Todo", "$HOME/.local/scripts/popup todo")
+rebind("SUPER + SHIFT + D", "GitHub dashboard", "$HOME/.local/scripts/popup dash")
 
 -- Web apps
 rebind("SUPER + SHIFT + A", "Claude", { webapp = "https://claude.ai" })
@@ -46,15 +47,13 @@ for _, keys in ipairs({
   "SUPER + SHIFT + ALT + E", -- New email (HEY)
   "SUPER + SHIFT + CTRL + G", -- Messenger (Google)
   "SUPER + SHIFT + O", -- Obsidian
-  "SUPER + SHIFT + D", -- Docker (lazydocker)
 }) do
   hl.unbind(keys)
 end
 
 -- Pop window out (float & pin): too easy to hit by accident, and it outlasts the tiling layout.
 hl.unbind("SUPER + O")
--- Omarchy 4 dropped the pre-Quattro pseudo-tiling bind.
-o.bind("SUPER + P", "Pseudo window", hl.dsp.window.pseudo())
+o.bind("SUPER + P", "Float window at 70% and center / tile it again", "$HOME/.local/scripts/window-reshape")
 
 -- Bar panels without a default letter (Omarchy only gives them SUPER+CTRL+<position>)
 o.bind("SUPER + CTRL + M", "Agents (Claude usage)", "omarchy-shell shell toggle omarchy.agents")

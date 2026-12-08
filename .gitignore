@@ -6,6 +6,7 @@
 **/secrets.sh
 logs/
 dotfiles.local.conf
+gh-dash/config.local.yml
 .claude/settings.local.json
 pi/agent/settings.local.json
 pi/agent/mcp.json

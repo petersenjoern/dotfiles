@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Toggle the focused window between tiled and floating, centered, at 70% x 80% of its monitor.
+
+read -r floating addr mon < <(hyprctl activewindow -j | jq -r '"\(.floating) \(.address // "") \(.monitor)"')
+[[ -n $addr ]] || exit 0
+win="address:$addr"
+
+if [[ $floating == true ]]; then
+    hyprctl dispatch "hl.dsp.window.float({ window = \"$win\", action = \"toggle\" })"
+    exit
+fi
+
+# Monitor size is in physical pixels; resize takes logical ones.
+read -r w h < <(hyprctl monitors -j | jq -r --argjson id "$mon" \
+    '.[] | select(.id == $id) | "\(.width / .scale * 0.7 | floor) \(.height / .scale * 0.8 | floor)"')
+
+hyprctl --batch "dispatch hl.dsp.window.float({ window = \"$win\", action = \"toggle\" }) ; dispatch hl.dsp.window.resize({ window = \"$win\", x = $w, y = $h }) ; dispatch hl.dsp.window.center({ window = \"$win\" })"

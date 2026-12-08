@@ -1,0 +1,19 @@
+# Copy to config.local.yml (gitignored); dev-env-omarchy then deploys it as the
+# gh-dash config, on top of config.yml. Sections replace gh-dash's defaults
+# rather than adding to them, and repoPaths replaces config.yml's.
+include:
+  - base.yml
+
+prSections:
+  - title: Needs my review
+    filters: is:open review-requested:@me
+  - title: Mine
+    filters: is:open author:@me
+  - title: Team repo
+    filters: is:open repo:my-org/my-repo
+  - title: Involved
+    filters: is:open involves:@me -author:@me
+
+repoPaths:
+  petersenjoern/*: ~/repos/personal/*
+  my-org/*: ~/repos/work/*
