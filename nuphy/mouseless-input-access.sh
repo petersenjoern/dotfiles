@@ -41,6 +41,8 @@ sudo tee "$RULE_FILE" > /dev/null <<'EOF'
 # /dev/uinput — for Mouseless to create virtual output devices.
 # Uses the 'input' system group; user must be a member of 'input'.
 KERNEL=="uinput", GROUP:="input", MODE:="0660"
+# Keeps the DPI of USB keyboard+pointer devices (NuPhy) on Mouseless's virtual copy (v1.1.0+).
+ACTION!="remove", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", ATTRS{phys}=="mouseless-pointer-companion:usb-*", IMPORT{builtin}="hwdb 'mouse:usb:v$attr{id/vendor}p$attr{id/product}:name:$attr{name}:'"
 EOF
 
 if [ -f "$TMPFILES_CONF" ]; then
