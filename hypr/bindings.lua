@@ -51,6 +51,11 @@ for _, keys in ipairs({
   hl.unbind(keys)
 end
 
+-- Pop window out (float & pin): too easy to hit by accident, and it outlasts the tiling layout.
+hl.unbind("SUPER + O")
+-- Omarchy 4 dropped the pre-Quattro pseudo-tiling bind.
+o.bind("SUPER + P", "Pseudo window", hl.dsp.window.pseudo())
+
 -- Bar panels without a default letter (Omarchy only gives them SUPER+CTRL+<position>)
 o.bind("SUPER + CTRL + M", "Agents (Claude usage)", "omarchy-shell shell toggle omarchy.agents")
 o.bind("SUPER + CTRL + U", "Tailscale", "omarchy-shell shell toggle omarchy.tailscale")
