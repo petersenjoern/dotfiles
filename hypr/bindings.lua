@@ -33,11 +33,11 @@ rebind("SUPER + SHIFT + T", "Activity", "$HOME/.local/scripts/popup activity")
 rebind("SUPER + SHIFT + G", "Signal", "$HOME/.local/scripts/popup signal")
 rebind("SUPER + SHIFT + N", "Todo", "$HOME/.local/scripts/popup todo")
 rebind("SUPER + SHIFT + D", "GitHub dashboard", "$HOME/.local/scripts/popup dash")
+rebind("SUPER + SHIFT + X", "X", "$HOME/.local/scripts/popup x")
 
 -- Web apps
 rebind("SUPER + SHIFT + A", "Claude", { webapp = "https://claude.ai" })
 rebind("SUPER + SHIFT + ALT + A", "ChatGPT", { webapp = "https://chatgpt.com" })
-rebind("SUPER + SHIFT + X", "X", { webapp = "https://x.com/" })
 rebind("SUPER + SHIFT + ALT + X", "X Post", { webapp = "https://x.com/compose/post" })
 
 -- Apps I don't use. Dropping our rebind() is not enough -- every key below is

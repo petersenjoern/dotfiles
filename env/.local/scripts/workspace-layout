@@ -19,7 +19,7 @@ work)
         "9|uwsm-app -- nautilus --new-window"
         "${scratchpads[@]}"
     )
-    popups=(1password discord slack notion calendar email activity signal todo)
+    popups=(1password discord slack notion calendar email activity signal todo x)
     ;;
 focus)
     layout=(
