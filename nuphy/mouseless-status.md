@@ -13,8 +13,9 @@ uinput/udev side.
 
 ## Verdict
 
-**Working on eDP-1 since 2026-12-07**: grid cells land and click. DP-4 (scale
-1.667) is untested. It needs four workarounds, all in the dotfiles:
+**Working on both monitors**: grid cells land and click on eDP-1 (scale 2.0,
+2026-12-07) and DP-4 (scale 1.667, 2026-12-09). It needs four workarounds, all
+in the dotfiles:
 
 1. **Flatpak overrides** (`env/.local/share/flatpak/overrides/net.sonuscape.mouseless`):
    drop the `xdg-run/wayland-1` mount so it starts (#625), drop the restricted
@@ -141,13 +142,13 @@ This machine reads `1.0` (2026-12-07), so no correction is needed.
 the suspect, but the tracked overrides file sets `GDK_SCALE=1` as a
 precaution.
 
-### 4. Mixed per-monitor scale (2.0 + 1.667)
+### 4. Mixed per-monitor scale (2.0 + 1.667) — works
 
-Still no report either way, and 1.667 is a harder ratio than the 1.5 in the
-last review. The manual corrections on the `System / Debug` page are global:
-"Mouse scaling" for the leftmost monitor, "Mouse screen offset scaling" for
-the others, "Overlay scaling", `--dpi-scale`, `overlay_offset`. The docs give
-no guidance for fractional or mixed scaling. Test both monitors.
+eDP-1 at 2.0 and DP-4 (Lenovo N27p) at 1.667 side by side: cells land on both
+with default settings (2026-12-09). None of the global corrections on the
+`System / Debug` page were needed. If drift appears after a scale change,
+those are the knobs: "Mouse scaling" for the leftmost monitor, "Mouse screen
+offset scaling" for the others.
 
 ### 5. Modifier stuck after suspend — open
 
@@ -233,14 +234,10 @@ Debug run: `mouseless-start -d`. Done on 2026-12-07:
 1. **Starts**, with `wlr_layer_shell enabled` in the startup log.
 2. **Grid covers the whole of eDP-1**, bar included.
 3. **Cells land and click on eDP-1** (scale 2.0).
+4. **Cells land and click on DP-4** (scale 1.667), 2026-12-09.
 
 Still to check:
 
-4. **Click accuracy on DP-4** (scale 1.667), same grid positions. A different
-   error ratio per monitor means mixed fractional scaling is unsupported and
-   the global corrections can't fix it. If so, wait: the
-   [roadmap](https://mouseless.click/docs/roadmap_and_issues.html) lists
-   "single overlay spanning multiple monitors".
 5. **NuPhy**: the 2026-12-07 log grabbed only the laptop keyboard
    (`AT Translated Set 2 keyboard`). Check it grabs the NuPhy over USB and
    Bluetooth, and that its pointer speed is unchanged.
