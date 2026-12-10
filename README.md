@@ -27,6 +27,7 @@ My goal is to maintain a consistent and productive environment across my machine
 * **Hyprland**: tiling compositor bindings and monitor setup
 * **GlazeWM**: tiling window manager for Windows
 * **Mouseless**: keyboard-driven navigation
+* **PipeWire**: reconnects Chrome's audio after PipeWire restarts (see [Troubleshooting](#troubleshooting))
 
 ### Terminal & peripherals
 * **Alacritty**: terminal emulator config
@@ -136,4 +137,29 @@ atuin-history-scrub
 5. Import cleaned history:
 ```bash
 atuin import auto
+```
+
+
+## Troubleshooting
+
+### Google Meet (or any Chrome tab) finds no microphone or speakers
+
+Chrome's audio process connects to PipeWire once, when it starts. If PipeWire
+restarts while Chrome keeps running, Chrome keeps a dead connection and every
+tab loses its devices. Signal and other Electron apps break the same way.
+PipeWire can be killed when the USB dock drops out while a USB mic on it is in
+use, as happened on 2026-12-08. The bar's mic meter keeps the Blue mic open
+all the time.
+
+To check: `pactl list clients | grep application.name` lists no Chrome entry.
+
+**Automatic fix:** `systemd/user/pipewire-pulse.service.d/reconnect-chrome-audio.conf`
+(deployed by `dev-env-omarchy` to `~/.config/systemd/user/`) kills the stale
+audio processes every time PipeWire's PulseAudio service starts. Chrome starts a
+fresh one, connected, the next time a page needs audio. Reload the Meet tab.
+
+**Manual fix:** in Chrome, open the Task Manager with Shift+Esc, end
+"Utility: Audio Service" and reload the tab. Or, from a terminal:
+```bash
+pkill -f audio.mojom.AudioService
 ```
