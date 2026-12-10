@@ -178,6 +178,14 @@ if [[ $dry_run == "0" ]]; then
     xdg-mime default imv-dir.desktop $image_types
 fi
 
+# systemd user drop-ins (see README, Troubleshooting)
+mkdir -p $HOME/.config/systemd/user/pipewire-pulse.service.d
+copy $DEV_ENV/systemd/user/pipewire-pulse.service.d/reconnect-chrome-audio.conf $HOME/.config/systemd/user/pipewire-pulse.service.d/reconnect-chrome-audio.conf
+log "systemctl --user daemon-reload"
+if [[ $dry_run == "0" ]]; then
+    systemctl --user daemon-reload
+fi
+
 #mise
 copy $DEV_ENV/mise.toml $HOME/mise.toml
 
