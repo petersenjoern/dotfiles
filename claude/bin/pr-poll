@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Print what changed on a GitHub pull request since the last call.
+
+Usage: pr-poll <number> [--repo owner/name] [--include-own] [--reset]
+
+Reports the state (merged, closed, draft, conflicts), the head commit, checks
+that changed, and comments, review comments and reviews posted or edited since
+the last call. Your own comments are left out unless --include-own. When
+nothing changed it prints one line. The last line is always `next: <minutes>m`
+(10, then 20/40/60 after 3, 4 and 5 empty calls in a row) or `stop: <reason>`.
+State lives in ~/.cache/pr-poll/; the first call records a baseline.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+STATE_DIR = Path.home() / ".cache" / "pr-poll"
+BODY_CHARS = 600
+INTERVALS = [10, 10, 10, 20, 40, 60]
+FAILED = {"FAILURE", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
+
+
+def gh(*args: str) -> object:
+    out = subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
+    return json.loads(out) if out.strip() else None
+
+
+def pages(path: str) -> list[dict]:
+    result = gh("api", "--paginate", "--slurp", path)
+    return [item for page in result or [] for item in page]
+
+
+def checks(rollup: list[dict]) -> dict[str, str]:
+    out = {}
+    for c in rollup or []:
+        name = c.get("name") or c.get("context") or "?"
+        out[name] = (c.get("conclusion") or c.get("state") or c.get("status") or "PENDING").upper()
+    return out
+
+
+def short(text: str | None) -> str:
+    flat = " ".join((text or "").split())
+    if flat.startswith("**Claude finished") and " --- " in flat:
+        flat = flat.split(" --- ", 1)[1]
+    return flat if len(flat) <= BODY_CHARS else f"{flat[:BODY_CHARS]}… ({len(flat)} chars)"
+
+
+def main() -> int:
+    p = argparse.ArgumentParser()
+    p.add_argument("number", type=int)
+    p.add_argument("--repo")
+    p.add_argument("--include-own", action="store_true")
+    p.add_argument("--reset", action="store_true")
+    a = p.parse_args()
+
+    repo = a.repo or gh("repo", "view", "--json", "nameWithOwner")["nameWithOwner"]
+    state_file = STATE_DIR / f"{repo.replace('/', '-')}-{a.number}.json"
+    prev = {} if a.reset or not state_file.exists() else json.loads(state_file.read_text())
+    me = gh("api", "user")["login"]
+
+    pr = gh(
+        "pr", "view", str(a.number), "--repo", repo, "--json",
+        "state,isDraft,mergeable,headRefOid,statusCheckRollup,createdAt,title",
+    )
+    since = prev.get("seen") or pr["createdAt"]
+    base = f"repos/{repo}"
+    items = []
+    for c in pages(f"{base}/issues/{a.number}/comments?since={since}&per_page=100"):
+        items.append(("comment", c, c["html_url"], f"gh api {base}/issues/comments/{c['id']}"))
+    for c in pages(f"{base}/pulls/{a.number}/comments?since={since}&per_page=100"):
+        where = f"{c.get('path')}:{c.get('line') or c.get('original_line')}"
+        items.append((f"review comment {where}", c, c["html_url"], f"gh api {base}/pulls/comments/{c['id']}"))
+    for r in pages(f"{base}/pulls/{a.number}/reviews?per_page=100"):
+        if (r.get("submitted_at") or "") > since:
+            r["updated_at"] = r["created_at"] = r["submitted_at"]
+            items.append((f"review {r['state']}", r, r["html_url"], ""))
+
+    items = [i for i in items if i[1]["updated_at"] > since]
+    for _, item, _, _ in items:
+        item["user"] = item.get("user") or {"login": "ghost"}
+    seen = max([since, *(i[1]["updated_at"] for i in items)])
+    if not a.include_own:
+        items = [i for i in items if i[1]["user"]["login"] != me]
+    items.sort(key=lambda i: i[1]["updated_at"])
+
+    lines = []
+    if not prev:
+        lines.append(f"baseline: #{a.number} {pr['title']} ({pr['state'].lower()}"
+                     f"{', draft' if pr['isDraft'] else ''}); new items are reported from now")
+    else:
+        if pr["isDraft"] != prev.get("draft"):
+            lines.append("now a draft" if pr["isDraft"] else "marked ready for review")
+        if pr["headRefOid"] != prev.get("head"):
+            lines.append(f"new head commit {pr['headRefOid'][:9]}")
+        if pr["mergeable"] == "CONFLICTING" and prev.get("mergeable") != "CONFLICTING":
+            lines.append("merge conflicts with the base branch")
+        now, before = checks(pr["statusCheckRollup"]), prev.get("checks", {})
+        changed = {n: s for n, s in now.items() if before.get(n) != s}
+        for name, status in sorted(changed.items()):
+            if status in FAILED:
+                lines.append(f"check {status.lower()}: {name}")
+        if changed and now and all(s in {"SUCCESS", "SKIPPED", "NEUTRAL"} for s in now.values()):
+            lines.append(f"all {len(now)} checks passed")
+        for kind, item, url, full in items:
+            edited = " (edited)" if item["updated_at"] != item["created_at"] else ""
+            lines.append(f"{kind}{edited} by {item['user']['login']}: {short(item.get('body'))}")
+            lines.append(f"    {url}" + (f"  full: {full}" if full else ""))
+
+    empty = 0 if lines or not prev else prev.get("empty", 0) + 1
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    state_file.write_text(json.dumps({
+        "seen": seen, "draft": pr["isDraft"], "head": pr["headRefOid"],
+        "mergeable": pr["mergeable"], "checks": checks(pr["statusCheckRollup"]), "empty": empty,
+    }))
+
+    print("\n".join(lines) if lines else f"no change ({empty} empty in a row)")
+    if pr["state"] in {"MERGED", "CLOSED"}:
+        print(f"stop: #{a.number} is {pr['state'].lower()}")
+    else:
+        print(f"next: {INTERVALS[min(empty, len(INTERVALS) - 1)]}m")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

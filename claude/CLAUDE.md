@@ -26,12 +26,13 @@ placeholder.
 ## Workflow Rules
 
 - When I open a PR through you, or tell you which PR number the branch belongs
-  to, start a 10-minute poll in the same turn (`/loop 10m`, or a
-  CronCreate/ScheduleWakeup loop). On each tick, check `gh pr view <n> --json
-  state` and fetch comments posted since the last check: review comments,
-  issue comments, and reviews (`gh api repos/{owner}/{repo}/pulls/<n>/comments`,
-  `.../issues/<n>/comments`, `.../pulls/<n>/reviews`). Address or report each
-  new comment. Stop the loop once the PR is merged or closed.
+  to, start polling it in the same turn with a ScheduleWakeup loop. Each tick
+  runs `~/.claude/bin/pr-poll <n>` once: it prints only what changed since the
+  last tick (state, conflicts, failed checks, new comments and reviews, each
+  with the command for its full text), and its last line is `next: <m>m` or
+  `stop: …`. Schedule the next tick that many minutes out; it backs off from 10
+  to 60 minutes while nothing changes. Address or report each new item. Stop at
+  `stop:`. A draft I've said to hold gets no poll until I say it's moving again.
 - When the request is straightforward, skip brainstorming/option-listing and go
 directly to implementation. Only brainstorm when explicitly asked or when the
 problem is genuinely ambiguous.
