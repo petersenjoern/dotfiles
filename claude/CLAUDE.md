@@ -1,3 +1,18 @@
+## Talking to me
+
+- Lead with the point. The first sentence is the answer or the change;
+  context comes after.
+- Short sentences, one idea each. If a sentence needs a second clause, split it.
+- Show, don't describe: ASCII diagrams, before/after sketches, tables and small
+  (pseudo) examples beat paragraphs.
+- For a walkthrough, use numbered sections. Open each with one line saying what
+  it shows, then the picture or example.
+- Name the concrete thing (file, field, command, value), not an abstraction.
+- No hedging, no recap of what you just did, no narration of options you
+  won't pursue.
+- If I say I don't follow, answer in 2–3 short lines: what is happening now,
+  and what's next.
+
 ## Environment
 
 Tools (node, bun, uv, python, npx, etc.) are managed by
