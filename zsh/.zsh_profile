@@ -38,8 +38,9 @@ source ~/.local/share/fzf/completion.zsh
 export GOPATH=$HOME/.local/go
 export GIT_EDITOR=$VIM
 
-# /tmp is a RAM-backed tmpfs with a per-user quota; keep Claude Code's
-# scratch files on disk instead.
+# /tmp is a RAM-backed tmpfs with a per-user quota; keep temp files on disk.
+export TMPDIR=$HOME/.cache/tmp
+mkdir -p "$TMPDIR"
 export CLAUDE_CODE_TMPDIR=$HOME/.cache/claude-tmp
 mkdir -p "$CLAUDE_CODE_TMPDIR"
 
